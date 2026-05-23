@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRE 3000 Spaced Repetition Memorizer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Background blur spots for Premium Glassmorphism -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <!-- Header / Navigation Bar -->
+    <header class="glass-header">
+        <div class="logo">
+            <span class="logo-bold">GRE</span> <span class="logo-light">3000</span>
+        </div>
+        <nav class="nav-links">
+            <button class="nav-btn active" data-tab="dashboard">
+                <i data-lucide="layout-dashboard"></i> <span>总览</span>
+            </button>
+            <button class="nav-btn" data-tab="review">
+                <i data-lucide="book-open"></i> <span>复习卡片</span>
+                <span class="badge" id="due-badge">0</span>
+            </button>
+            <button class="nav-btn" data-tab="vocab">
+                <i data-lucide="list-collapse"></i> <span>单词库</span>
+            </button>
+            <button class="nav-btn" data-tab="quiz">
+                <i data-lucide="graduation-cap"></i> <span>测验</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="content-container">
+        <!-- SECTION: DASHBOARD -->
+        <section id="dashboard" class="tab-content active">
+            <div class="welcome-header">
+                <h1>欢迎使用 GRE 记忆助手</h1>
+                <p>基于“再要你命 3000”词库，采用科学的 SM-2 间隔重复算法，助你攻克词汇难关。</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card glass-card">
+                    <div class="stat-icon-wrapper progress-blue">
+                        <i data-lucide="database"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>词库总词数</h3>
+                        <p class="stat-value" id="stats-total">3,065</p>
+                    </div>
+                </div>
+                <div class="stat-card glass-card">
+                    <div class="stat-icon-wrapper progress-gray">
+                        <i data-lucide="circle-dot"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>未开始记忆</h3>
+                        <p class="stat-value" id="stats-new">0</p>
+                    </div>
+                </div>
+                <div class="stat-card glass-card">
+                    <div class="stat-icon-wrapper progress-orange">
+                        <i data-lucide="sparkles"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>正在记忆中</h3>
+                        <p class="stat-value" id="stats-learning">0</p>
+                    </div>
+                </div>
+                <div class="stat-card glass-card">
+                    <div class="stat-icon-wrapper progress-green">
+                        <i data-lucide="shield-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>已熟练掌握</h3>
+                        <p class="stat-value" id="stats-mastered">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Details Row -->
+            <div class="dashboard-details">
+                <!-- Spaced Repetition Panel -->
+                <div class="sr-panel glass-card">
+                    <h2>今日复习计划</h2>
+                    <div class="due-today-box">
+                        <div class="due-count-circle">
+                            <span id="due-count">0</span>
+                            <span class="label">个单词</span>
+                        </div>
+                        <div class="due-info">
+                            <p class="info-text">今日有 <strong id="due-count-txt">0</strong> 个单词等待您的复习。及时复习能最大化巩固记忆效果。</p>
+                            <button class="btn btn-primary" id="start-due-btn">
+                                <i data-lucide="play"></i> 立即开始复习
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Learning Progress Chart Card -->
+                <div class="progress-panel glass-card">
+                    <h2>当前掌握度占比</h2>
+                    <div class="progress-pie-container">
+                        <!-- Custom CSS progress rings -->
+                        <div class="progress-bar-wrapper">
+                            <div class="progress-row">
+                                <span class="lbl"><i class="dot dot-mastered"></i> 已掌握</span>
+                                <div class="progress-track">
+                                    <div class="progress-fill fill-mastered" style="width: 0%" id="bar-mastered"></div>
+                                </div>
+                                <span class="pct" id="pct-mastered">0%</span>
+                            </div>
+                            <div class="progress-row">
+                                <span class="lbl"><i class="dot dot-learning"></i> 学习中</span>
+                                <div class="progress-track">
+                                    <div class="progress-fill fill-learning" style="width: 0%" id="bar-learning"></div>
+                                </div>
+                                <span class="pct" id="pct-learning">0%</span>
+                            </div>
+                            <div class="progress-row">
+                                <span class="lbl"><i class="dot dot-new"></i> 未开始</span>
+                                <div class="progress-track">
+                                    <div class="progress-fill fill-new" style="width: 0%" id="bar-new"></div>
+                                </div>
+                                <span class="pct" id="pct-new">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: REVIEW (FLASHCARDS) -->
+        <section id="review" class="tab-content">
+            <div class="review-header">
+                <h2>复习模式</h2>
+                <div class="review-progress">
+                    <span id="session-index">0</span> / <span id="session-total">0</span>
+                    <div class="session-progress-bar">
+                        <div class="session-progress-fill" id="session-progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty review session block -->
+            <div class="empty-state glass-card hidden" id="empty-review-state">
+                <i data-lucide="check-circle-2" class="empty-icon"></i>
+                <h3>恭喜！今日复习任务已完成</h3>
+                <p>暂时没有更多到期的单词了。去词库探索新单词，或者休息一下吧！</p>
+                <button class="btn btn-secondary" id="back-dash-btn">返回总览</button>
+            </div>
+
+            <!-- Flashcard Arena -->
+            <div class="flashcard-container" id="flashcard-container">
+                <div class="flashcard-wrapper">
+                    <!-- Flashcard 3D element -->
+                    <div class="flashcard" id="main-flashcard">
+                        <!-- Front Face -->
+                        <div class="card-face card-front">
+                            <div class="card-meta">
+                                <span class="badge-status" id="card-status-badge">New</span>
+                            </div>
+                            <div class="word-pron-box">
+                                <h2 class="card-word" id="front-word">abandon</h2>
+                                <div class="pronunciation-row">
+                                    <span id="front-pron">[ə'bændən]</span>
+                                    <button class="speak-btn" id="tts-btn" title="朗读">
+                                        <i data-lucide="volume-2"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flip-hint">
+                                <i data-lucide="refresh-cw"></i> 点击或按空格键翻转
+                            </div>
+                        </div>
+
+                        <!-- Back Face -->
+                        <div class="card-face card-back">
+                            <div class="card-back-scrollable">
+                                <div class="card-meta">
+                                    <h3 id="back-word-title">abandon</h3>
+                                    <span id="back-pron-title" class="pron-text">[ə'bændən]</span>
+                                </div>
+                                <div class="card-definitions-container" id="back-definitions">
+                                    <!-- Dynamic definitions populated here -->
+                                </div>
+                            </div>
+                            <div class="flip-hint">
+                                <i data-lucide="refresh-cw"></i> 点击卡片顶部空白处翻转回来
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SM-2 Spaced Repetition Buttons -->
+                <div class="sm2-buttons-container hidden" id="sm2-controls">
+                    <button class="sm2-btn forgot" data-quality="1">
+                        <div class="icon-circle"><i data-lucide="x-circle"></i></div>
+                        <div class="btn-text">
+                            <span class="primary-label">忘记</span>
+                            <span class="secondary-label">重来 (明天)</span>
+                        </div>
+                    </button>
+                    <button class="sm2-btn hard" data-quality="3">
+                        <div class="icon-circle"><i data-lucide="help-circle"></i></div>
+                        <div class="btn-text">
+                            <span class="primary-label">模糊</span>
+                            <span class="secondary-label">困难 (1-2天)</span>
+                        </div>
+                    </button>
+                    <button class="sm2-btn good" data-quality="4">
+                        <div class="icon-circle"><i data-lucide="check-circle"></i></div>
+                        <div class="btn-text">
+                            <span class="primary-label">熟知</span>
+                            <span class="secondary-label">一般 (4-6天)</span>
+                        </div>
+                    </button>
+                    <button class="sm2-btn easy" data-quality="5">
+                        <div class="icon-circle"><i data-lucide="zap"></i></div>
+                        <div class="btn-text">
+                            <span class="primary-label">简单</span>
+                            <span class="secondary-label">轻松 (更久)</span>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Reveal Button (Before flipping card) -->
+                <div class="reveal-btn-container" id="reveal-control">
+                    <button class="btn btn-primary" id="reveal-card-btn">
+                        <i data-lucide="eye"></i> 翻转显示释义 (空格)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: VOCABULARY LIST -->
+        <section id="vocab" class="tab-content">
+            <div class="vocab-header">
+                <h2>单词词库</h2>
+                <p>查询、浏览和检索 3,065 个核心高频单词，联网补充真题例句。</p>
+            </div>
+
+            <!-- Filter Controls -->
+            <div class="vocab-filters-bar glass-card">
+                <div class="search-input-wrapper">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="vocab-search" placeholder="输入单词或中文意思搜索...">
+                    <button id="search-clear-btn" class="clear-btn hidden"><i data-lucide="x"></i></button>
+                </div>
+                <div class="filter-group">
+                    <label for="vocab-filter-status">掌握状态</label>
+                    <select id="vocab-filter-status" class="glass-select">
+                        <option value="">全部</option>
+                        <option value="new">未开始</option>
+                        <option value="learning">学习中</option>
+                        <option value="mastered">已掌握</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Table Container -->
+            <div class="table-container glass-card">
+                <table class="vocab-table">
+                    <thead>
+                        <tr>
+                            <th>单词</th>
+                            <th>音标</th>
+                            <th>释义摘要</th>
+                            <th>掌握度</th>
+                            <th class="text-right">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vocab-list-tbody">
+                        <!-- Dynamic rows populated here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-bar">
+                <button class="btn btn-icon" id="page-prev"><i data-lucide="chevron-left"></i></button>
+                <span class="page-info">第 <span id="page-current">1</span> / <span id="page-total">1</span> 页</span>
+                <button class="btn btn-icon" id="page-next"><i data-lucide="chevron-right"></i></button>
+            </div>
+        </section>
+
+        <!-- SECTION: QUIZ -->
+        <section id="quiz" class="tab-content">
+            <div class="quiz-header">
+                <h2>单词自我测验</h2>
+                <p>随机选择正在记忆或所有的词汇生成测试，检验复习效果。</p>
+            </div>
+
+            <!-- Quiz Settings / Start screen -->
+            <div class="quiz-setup-panel glass-card" id="quiz-setup">
+                <h3>选择测验设置</h3>
+                <div class="setup-form">
+                    <div class="form-row">
+                        <label>题目来源</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="quiz-source" value="all" checked>
+                                <span class="radio-custom"></span> 全体 3000 词库
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="quiz-source" value="learned">
+                                <span class="radio-custom"></span> 仅已学词汇 (学习中+已掌握)
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label>测验题数</label>
+                        <select id="quiz-question-count" class="glass-select">
+                            <option value="10">10 题</option>
+                            <option value="20" selected>20 题</option>
+                            <option value="50">50 题</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-large" id="start-quiz-btn">
+                        <i data-lucide="play-circle"></i> 开始测验
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiz Arena (Playing) -->
+            <div class="quiz-arena hidden" id="quiz-arena">
+                <div class="quiz-card-header">
+                    <div class="quiz-progress">
+                        题目 <span id="quiz-index">1</span> / <span id="quiz-total">20</span>
+                    </div>
+                    <div class="quiz-score">
+                        正确率: <span id="quiz-correct-pct">100%</span> (<span id="quiz-correct-count">0</span>/<span id="quiz-answered-count">0</span>)
+                    </div>
+                </div>
+                
+                <div class="quiz-progress-bar">
+                    <div class="quiz-progress-fill" id="quiz-progress-fill" style="width: 0%"></div>
+                </div>
+
+                <!-- Quiz Word Card -->
+                <div class="quiz-word-box glass-card">
+                    <h2 id="quiz-word">abandon</h2>
+                    <div class="pronunciation-row">
+                        <span id="quiz-pron">[ə'bændən]</span>
+                        <button class="speak-btn" id="quiz-tts-btn"><i data-lucide="volume-2"></i></button>
+                    </div>
+                </div>
+
+                <!-- Options -->
+                <div class="quiz-options-grid" id="quiz-options">
+                    <!-- Dynamic choice buttons populated here -->
+                </div>
+
+                <!-- Quiz Controls -->
+                <div class="quiz-controls-row">
+                    <button class="btn btn-secondary hidden" id="quiz-next-btn">下一题 <i data-lucide="arrow-right"></i></button>
+                    <button class="btn btn-secondary" id="quiz-quit-btn"><i data-lucide="log-out"></i> 结束测验</button>
+                </div>
+            </div>
+
+            <!-- Quiz Results screen -->
+            <div class="quiz-results-panel glass-card hidden" id="quiz-results">
+                <i data-lucide="trophy" class="results-icon"></i>
+                <h2>测验完成！</h2>
+                <div class="results-stats">
+                    <div class="result-stat-item">
+                        <span class="label">答题总数</span>
+                        <span class="value" id="res-total">20</span>
+                    </div>
+                    <div class="result-stat-item">
+                        <span class="label">答对题数</span>
+                        <span class="value score-correct" id="res-correct">18</span>
+                    </div>
+                    <div class="result-stat-item">
+                        <span class="label">答错题数</span>
+                        <span class="value score-wrong" id="res-wrong">2</span>
+                    </div>
+                    <div class="result-stat-item">
+                        <span class="label">最终得分</span>
+                        <span class="value" id="res-score">90%</span>
+                    </div>
+                </div>
+                <div class="results-controls">
+                    <button class="btn btn-primary" id="quiz-restart-btn"><i data-lucide="rotate-ccw"></i> 重新测验</button>
+                    <button class="btn btn-secondary" id="quiz-home-btn">返回主页</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- WORD DETAIL DRAWER (SLIDE-IN MODAL) -->
+    <div class="drawer-overlay hidden" id="word-drawer-overlay">
+        <div class="drawer glass-card">
+            <button class="drawer-close" id="drawer-close-btn"><i data-lucide="x"></i></button>
+            <div class="drawer-content">
+                <div class="drawer-header">
+                    <h2 id="drawer-word">abandon</h2>
+                    <div class="pronunciation-row">
+                        <span id="drawer-pron">[ə'bændən]</span>
+                        <button class="speak-btn" id="drawer-tts-btn"><i data-lucide="volume-2"></i></button>
+                    </div>
+                    <div class="drawer-status-bar">
+                        <span class="badge-status" id="drawer-status">New</span>
+                        <span class="meta-info">下次复习: <span id="drawer-next-review">-</span></span>
+                    </div>
+                </div>
+                
+                <hr class="drawer-divider">
+
+                <div class="drawer-body">
+                    <!-- Definitions list -->
+                    <div class="drawer-section">
+                        <h4>考法释义</h4>
+                        <div class="card-definitions-container" id="drawer-definitions">
+                            <!-- Dynamic definitions content -->
+                        </div>
+                    </div>
+                    
+                    <!-- Spaced Repetition Stats -->
+                    <div class="drawer-section sr-details-grid">
+                        <div class="sr-detail-item">
+                            <span class="label">记忆因子 (EF)</span>
+                            <span class="val" id="drawer-ef">2.5</span>
+                        </div>
+                        <div class="sr-detail-item">
+                            <span class="label">复习次数</span>
+                            <span class="val" id="drawer-reps">0</span>
+                        </div>
+                        <div class="sr-detail-item">
+                            <span class="label">复习间隔 (天)</span>
+                            <span class="val" id="drawer-interval">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="drawer-actions">
+                        <button class="btn btn-secondary btn-full" id="drawer-enrich-btn">
+                            <i data-lucide="globe"></i> 联网爬取真题例句
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification system -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
